@@ -1,0 +1,5 @@
+#EXTM3U
+# Example M3U template — replace with streams you own or are legally authorized to play.
+# Format:
+# #EXTINF:-1 tvg-logo="https://example.com/logo.png" group-title="News",Example Channel (1080p)
+# https://example.com/stream.m3u8

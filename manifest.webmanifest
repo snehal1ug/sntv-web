@@ -1,0 +1,25 @@
+{
+  "name": "SNTV — Live IPTV",
+  "short_name": "SNTV",
+  "description": "Fast, keyboard- and TV-friendly live IPTV web player with country playlists, favorites, and 7-day watch history.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#09061a",
+  "theme_color": "#07090F",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

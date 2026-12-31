@@ -1,0 +1,123 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="SNTV Web Player Banner" width="100%">
+
+# SNTV Web Player
+
+**Fast, zero-CDN, keyboard- and TV-friendly live IPTV web player.**
+Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on any free static host.
+
+<p>
+  <a href="https://snehal1ug.github.io/sntv-web/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00e5ff?style=for-the-badge&logo=github&logoColor=white" alt="Live Demo"></a>
+  <img src="https://img.shields.io/badge/Version-3.4.10-c026d3?style=for-the-badge" alt="Version 3.4.10">
+  <img src="https://img.shields.io/badge/Zero--CDN-Self--Contained-22c55e?style=for-the-badge" alt="Zero CDN">
+  <img src="https://img.shields.io/badge/Node-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node 18+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge" alt="MIT License"></a>
+</p>
+
+[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
+
+</div>
+
+---
+
+> **Legal Disclaimer:** SNTV is a **media player only**. It does **not** host, bundle, index, or provide any IPTV channels or streams. Users must supply their own `.m3u` / `.m3u8` files or URLs that they are legally authorized to watch.
+
+---
+
+## ✨ Features
+
+| Category | What You Get |
+|---|---|
+| **Bring Your Own Playlists** | Load multiple local `.m3u` / `.m3u8` files or remote URLs (stored privately in your browser's IndexedDB) |
+| **100% Zero-CDN** | `hls.js` and `mpegts.js` are bundled locally in `vendor/` — fast offline startup with zero third-party script requests |
+| **TV & Keyboard First** | Spatial D-pad / arrow navigation, `0–9` direct channel zap, `CH±`, quick category chips, and clean `Escape` back stack |
+| **4 Themes & Frost Modes** | **Neon Pulse**, **Solar Ember**, **Emerald Cyber**, and **Obsidian** — with theme-preserving **Crisp TV**, **Soft Frost**, and **Full Blur** modes |
+| **Smart Playback** | `1080p` / `720p` / `Auto` quality capping in `hls.js`, H.264 preference over HEVC for browser stability, automatic retry, and clear `OFF` indicators on offline streams |
+| **Favorites & History** | Pin favorites with live keyboard reordering, drag-and-drop channel ordering, and auto-pruned 7-day watch history |
+| **PWA & Installable** | Includes `manifest.webmanifest`, vector `favicon.svg`, and `icon-192.png` |
+| **Free Hosting Ready** | Preconfigured for **GitHub Pages**, **Cloudflare Pages**, **Netlify**, and **Vercel** (`~1.1 MB` app footprint) |
+
+---
+
+## 📸 Screenshots
+
+| Live TV Guide (Empty BYO State) | Settings & Themes |
+|---|---|
+| ![SNTV Home](assets/screenshot-home.png) | ![SNTV Settings](assets/screenshot-settings.png) |
+
+<p align="center">
+  <img src="assets/screenshot-playlists.png" alt="SNTV Playlists Modal" width="72%">
+  <br>
+  <em>Playlists Manager — load local <code>.m3u</code> / <code>.m3u8</code> files or paste remote playlist URLs</em>
+</p>
+
+---
+
+## 🚀 Local Testing
+
+Requires **Node.js 18+**. Zero `npm install` needed.
+
+```bash
+git clone https://github.com/snehal1ug/sntv-web.git
+cd sntv-web
+./start-local.sh
+# or: npm start
+```
+
+Open **`http://localhost:8080/`**, click **Playlists**, and add your `.m3u` / `.m3u8` file or URL (see [`sample.m3u`](sample.m3u) for format).
+
+- **Test on phones / Smart TVs on the same Wi-Fi:**
+  ```bash
+  HOST=0.0.0.0 npm start
+  ```
+- **Local CORS proxy:** `server.js` includes an SSRF-guarded `/proxy?url=...` endpoint for `localhost:8080` testing.
+
+---
+
+## ☁️ Free Hosting
+
+Every major free static host works out of the box (no build step, publish directory `.`):
+
+| Platform | Config Included | Notes |
+|---|---|---|
+| **GitHub Pages** | `.nojekyll` | **Settings → Pages → Deploy from branch (`main`, `/ (root)`)** |
+| **Cloudflare Pages** | `_headers`, `_redirects` | Fastest global CDN with unlimited static bandwidth |
+| **Netlify** | `netlify.toml`, `_headers`, `_redirects` | Drag-and-drop at [app.netlify.com/drop](https://app.netlify.com/drop) |
+| **Vercel** | `vercel.json` | Run `npx vercel --prod` (Framework: **Other**) |
+
+> **HTTPS & Mixed Content Note:** Browsers block plain `http://` streams on `https://` pages and require CORS headers from stream servers. Use HTTPS, CORS-enabled playlists on static hosts, or run `./start-local.sh` locally on `http://localhost:8080/`.
+
+---
+
+## ⌨️ Keyboard & TV Remote Shortcuts
+
+| Key | Action |
+|---|---|
+| `↑` `↓` `←` `→` | Navigate channels, chips, controls, and modals |
+| `Enter` / `OK` | Play channel / activate button *(hold to toggle Favorite)* |
+| `0–9` | Direct channel number zap |
+| `PageUp` / `PageDown` | Next / Previous channel (`CH+` / `CH-`) |
+| `Space` | Play / Pause |
+| `M` | Mute *(or toggle Reorder mode on Favorites)* |
+| `G` | Open Channel Groups modal |
+| `/` | Search channels or groups |
+| `I` | Toggle stream info / codec stats overlay |
+| `F` | Toggle fullscreen |
+| `R` / `0` | Retry / reload active stream |
+| `L` | Switch to last played channel |
+| `Escape` / `Back` | Step back / close modal / exit prompt |
+
+---
+
+## 🔒 Privacy & Storage
+
+- All playlists, favorites, themes, and 7-day watch history stay **100% in your browser** (`localStorage` + `IndexedDB`).
+- No analytics, no tracking, no backend database.
+- `.gitignore` excludes `*.m3u` and `*.m3u8` (except `sample.m3u`) so personal playlists are never committed accidentally.
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
