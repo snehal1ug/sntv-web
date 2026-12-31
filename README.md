@@ -118,6 +118,8 @@ Every major free static host works out of the box (no build step, publish direct
 
 ---
 
-## 📄 License
+## 👤 Author & License
+
+Built by **[Snehal Patel](https://github.com/snehal1ug)**.
 
 Released under the [MIT License](LICENSE).
