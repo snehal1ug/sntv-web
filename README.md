@@ -9,13 +9,14 @@ Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on
 
 <p>
   <a href="https://snehal1ug.github.io/sntv-web/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00e5ff?style=for-the-badge&logo=github&logoColor=white" alt="Live Demo"></a>
+  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk"><img src="https://img.shields.io/badge/Download-Android%20%2F%20TV%20APK-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Download Android / TV APK"></a>
   <img src="https://img.shields.io/badge/Version-3.4.10-c026d3?style=for-the-badge" alt="Version 3.4.10">
   <img src="https://img.shields.io/badge/Zero--CDN-Self--Contained-22c55e?style=for-the-badge" alt="Zero CDN">
   <img src="https://img.shields.io/badge/Node-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node 18+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge" alt="MIT License"></a>
 </p>
 
-[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
+[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Android APK](#-android--android-tv-apk) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
 
 </div>
 
@@ -51,6 +52,20 @@ Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on
   <br>
   <em>Playlists Manager — load local <code>.m3u</code> / <code>.m3u8</code> files or paste remote playlist URLs</em>
 </p>
+
+---
+
+## 📱 Android & Android TV APK
+
+For the best playback experience (including plain `http://`, raw-IP, AES-128 HLS, and MP2/AC3/E-AC3/DTS audio streams without browser CORS or mixed-content limits), install the standalone **SNTV Public** APK:
+
+- **Direct Download:** [SNTV-Public.apk (`v3.4.10`, 7.8 MB)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk)
+- **Release Notes:** [v3.4.10 Release Page](https://github.com/snehal1ug/sntv-web/releases/tag/v3.4.10)
+- **App ID:** `com.sntv.player.public` · **Android 5.0+** (`minSdk 21`, `targetSdk 34`)
+- **Decoders:** Native Media3 ExoPlayer + bundled FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`)
+- **SHA-256:** `cb0a7db5922b638f14779bd8c341e22080e7f65d5027f12934985731d126f092`
+
+> **Bring Your Own Playlists:** The APK contains **zero** preloaded channels — open **Playlists** after launching to add your own `.m3u` / `.m3u8` URL or local file.
 
 ---
 
