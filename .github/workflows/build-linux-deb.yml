@@ -118,7 +118,7 @@ jobs:
 
           READY=0
           for i in $(seq 1 20); do
-            if curl -fsS "http://127.0.0.1:$PORT/" | grep -q "SNTV"; then
+            if body=$(curl -fsS "http://127.0.0.1:$PORT/") && printf '%s' "$body" | grep -q "SNTV"; then
               READY=1
               break
             fi
