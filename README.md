@@ -70,11 +70,11 @@ All downloads are **clean Bring-Your-Own-Playlist editions** with **zero** bundl
 
 - **Release Notes:** [v3.4.11 Release Page](https://github.com/snehal1ug/sntv-web/releases/tag/v3.4.11)
 - **APK SHA-256:** `69c50996504a11fd3fb4228b6ff3791ee332ae973de98481b5bcdb8251efceb3`
-- **macOS Universal ZIP SHA-256:** `8eaa4635663f0a2b082d473cab8687086fab667466ab4e75d3a9431994a45cd1`
-- **Windows EXE SHA-256:** `0c852a6904c623d059db544a04cd7464604bd28ed7ca412dd631a3b135e971c0`
-- **Windows ZIP SHA-256:** `1eee535babdde5aaea22814ff163eb5eab853c1e564f02e96bebe9dcd3237e19`
-- **Linux DEB SHA-256:** `8c7d0cbac2397c64208c9657686148fcc04038eb003347ffc5ae07c083df0d97`
-- **Linux ZIP SHA-256:** `a15162ce9f444d653c376c3eaf4dded4d849d92076063b246655525e0be26ee`
+- **macOS Universal ZIP SHA-256:** `7160b653e159e410d7dbda7386a355c3d06cccac116591071f8005f69933e045`
+- **Windows EXE SHA-256:** `f532bf55642a985c94155826ba252361f75685c7fe7580977fc7583fae16827c`
+- **Windows ZIP SHA-256:** `ef35c770b93e2df3e1a41cd4c8bf4614284a18df4c13e0085fd4c08c170c5c06`
+- **Linux DEB SHA-256:** `c50af17d4bb970003f70ae7e221f61ddc5b5da7ccef11d8f73b0c5e1abbbfc0b`
+- **Linux ZIP SHA-256:** `dbed3593135a81250030e03c7d55c5eec7b0e68ca50edef3c94bcbae1c2527aa`
 
 > **First Launch Notes:** On **macOS** (ad-hoc signed), **Right-click → Open** once (or allow in System Settings → Privacy & Security). On **Windows** (unsigned), click **More info → Run anyway** and keep the small launcher console open while watching.
 
