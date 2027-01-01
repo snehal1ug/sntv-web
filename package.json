@@ -1,6 +1,6 @@
 {
   "name": "web-sniptv-public",
-  "version": "3.4.10",
+  "version": "3.4.11",
   "private": true,
   "description": "SNTV — fast, keyboard- and TV-friendly open-source IPTV web player (bring your own M3U playlists).",
   "scripts": {

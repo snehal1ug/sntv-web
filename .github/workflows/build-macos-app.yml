@@ -1,0 +1,176 @@
+name: Build macOS Universal APP
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing GitHub Release tag to attach assets to (leave empty to skip upload)"
+        required: false
+        default: "v3.4.11"
+  push:
+    branches:
+      - main
+    paths:
+      - "desktop-win/**"
+      - "desktop-macos/**"
+      - "index.html"
+      - "manifest.webmanifest"
+      - ".github/workflows/build-macos-app.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable with arm64 and x86_64 targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-win
+
+      - name: Build universal SNTV Player.app and ZIP
+        run: |
+          set -euo pipefail
+          VERSION="3.4.11"
+
+          cd desktop-win
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          cd ..
+
+          mkdir -p dist/SNTV\ Player.app/Contents/MacOS dist/SNTV\ Player.app/Contents/Resources
+
+          # Combine arm64 + x86_64 backend binary into one Universal Mach-O
+          lipo -create \
+            desktop-win/target/aarch64-apple-darwin/release/SNTV-Player \
+            desktop-win/target/x86_64-apple-darwin/release/SNTV-Player \
+            -output "dist/SNTV Player.app/Contents/MacOS/sntv-player-bin"
+          chmod 755 "dist/SNTV Player.app/Contents/MacOS/sntv-player-bin"
+
+          # Compile tiny universal AppKit Dock/Quit wrapper (manages child server cleanly)
+          clang -fobjc-arc -Wall -Wextra -O2 -mmacosx-version-min=11.0 \
+            -arch arm64 -arch x86_64 \
+            -framework Cocoa \
+            desktop-macos/launcher.m \
+            -o "dist/SNTV Player.app/Contents/MacOS/SNTV Player"
+          chmod 755 "dist/SNTV Player.app/Contents/MacOS/SNTV Player"
+
+          # Build .icns icon from icon-192.png using built-in sips + iconutil
+          ICONSET="/tmp/SNTVPlayer.iconset"
+          rm -rf "$ICONSET"
+          mkdir -p "$ICONSET"
+          for sz in 16 32 128 256 512; do
+            sips -z "$sz" "$sz" icon-192.png --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null
+            sz2=$((sz * 2))
+            sips -z "$sz2" "$sz2" icon-192.png --out "$ICONSET/icon_${sz}x${sz}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o "dist/SNTV Player.app/Contents/Resources/AppIcon.icns"
+          rm -rf "$ICONSET"
+
+          # Write Info.plist
+          cat > "dist/SNTV Player.app/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key>
+            <string>SNTV Player</string>
+            <key>CFBundleDisplayName</key>
+            <string>SNTV Player</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.sntv.player.public</string>
+            <key>CFBundleVersion</key>
+            <string>33</string>
+            <key>CFBundleShortVersionString</key>
+            <string>${VERSION}</string>
+            <key>CFBundleExecutable</key>
+            <string>SNTV Player</string>
+            <key>CFBundleIconFile</key>
+            <string>AppIcon</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>LSMinimumSystemVersion</key>
+            <string>11.0</string>
+            <key>NSHighResolutionCapable</key>
+            <true/>
+            <key>NSAppTransportSecurity</key>
+            <dict>
+              <key>NSAllowsArbitraryLoads</key>
+              <true/>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          # Ad-hoc sign the app bundle
+          codesign --force --deep --sign - "dist/SNTV Player.app"
+          codesign --verify --deep --strict "dist/SNTV Player.app"
+
+          echo "=== Universal binary architectures ==="
+          lipo -info "dist/SNTV Player.app/Contents/MacOS/sntv-player-bin"
+          lipo -info "dist/SNTV Player.app/Contents/MacOS/SNTV Player"
+
+          # Preserve executable bits & macOS bundle structure inside ZIP
+          ditto -c -k --sequesterRsrc --keepParent "dist/SNTV Player.app" dist/SNTV-Player-macOS-universal.zip
+          ls -lh dist/SNTV-Player-macOS-universal.zip
+          shasum -a 256 dist/SNTV-Player-macOS-universal.zip
+
+      - name: Smoke-test Universal backend binary on macOS
+        run: |
+          set -euo pipefail
+          PORT=18080
+          "dist/SNTV Player.app/Contents/MacOS/sntv-player-bin" --no-browser --port "$PORT" &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true" EXIT
+
+          READY=0
+          for i in $(seq 1 20); do
+            if body=$(curl -fsS "http://127.0.0.1:$PORT/") && [[ "$body" == *"SNTV Player"* ]]; then
+              READY=1
+              break
+            fi
+            sleep 0.5
+          done
+          [ "$READY" = "1" ]
+
+          for p in "/" "/vendor/hls.js" "/vendor/mpegts.js" "/favicon.svg" "/icon-192.png" "/manifest.webmanifest" "/sample.m3u"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ]
+          done
+
+          ssrf=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/proxy?url=http://127.0.0.1/")
+          echo "loopback SSRF -> $ssrf"
+          [ "$ssrf" = "403" ]
+
+          bad=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/proxy?url=not-a-url")
+          echo "invalid url -> $bad"
+          [ "$bad" = "400" ]
+
+          echo "All macOS smoke tests PASSED."
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SNTV-Player-macos
+          path: dist/SNTV-Player-macOS-universal.zip
+          retention-days: 7
+
+      - name: Upload to GitHub Release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.release_tag }}"
+          if [ -z "$TAG" ]; then exit 0; fi
+          gh release upload "$TAG" dist/SNTV-Player-macOS-universal.zip --clobber

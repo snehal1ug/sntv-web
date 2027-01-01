@@ -1,12 +1,12 @@
 [package]
-name = "sntv-public"
-version = "3.4.10"
+name = "sntv-player"
+version = "3.4.11"
 edition = "2021"
-description = "Portable Windows launcher and SSRF-guarded local IPTV proxy for SNTV Web Player"
+description = "Portable desktop launcher and SSRF-guarded local IPTV proxy for SNTV Player"
 license = "MIT"
 
 [[bin]]
-name = "SNTV-Public"
+name = "SNTV-Player"
 path = "src/main.rs"
 
 [dependencies]

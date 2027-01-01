@@ -1,6 +1,6 @@
 {
-  "name": "SNTV — Live IPTV",
-  "short_name": "SNTV",
+  "name": "SNTV Player — Live IPTV",
+  "short_name": "SNTV Player",
   "description": "Fast, keyboard- and TV-friendly live IPTV web player with country playlists, favorites, and 7-day watch history.",
   "start_url": "./",
   "scope": "./",

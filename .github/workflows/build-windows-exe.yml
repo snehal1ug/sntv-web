@@ -4,14 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach SNTV-Public.exe to (leave empty to skip upload)"
+        description: "Existing GitHub Release tag to attach assets to (leave empty to skip upload)"
         required: false
-        default: "v3.4.10"
+        default: "v3.4.11"
   push:
     branches:
       - main
     paths:
       - "desktop-win/**"
+      - "index.html"
+      - "manifest.webmanifest"
       - ".github/workflows/build-windows-exe.yml"
 
 permissions:
@@ -32,34 +34,36 @@ jobs:
         with:
           workspaces: desktop-win
 
-      - name: Build SNTV-Public.exe (release)
+      - name: Build SNTV-Player.exe and ZIP (release)
         shell: pwsh
         working-directory: desktop-win
         run: |
           cargo build --release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force -Path ..\dist | Out-Null
-          Copy-Item target\release\SNTV-Public.exe ..\dist\SNTV-Public.exe -Force
-          $item = Get-Item ..\dist\SNTV-Public.exe
-          $hash = (Get-FileHash ..\dist\SNTV-Public.exe -Algorithm SHA256).Hash.ToLower()
-          Write-Host "Built: $($item.FullName) ($([math]::Round($item.Length / 1MB, 2)) MB)"
-          Write-Host "SHA-256: $hash"
-          "### SNTV-Public.exe`n- Size: $([math]::Round($item.Length / 1MB, 2)) MB ($($item.Length) bytes)`n- SHA-256: ``$hash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          Remove-Item ..\dist\SNTV-Player.exe, ..\dist\SNTV-Player-Windows-x64.zip -ErrorAction SilentlyContinue
+          Copy-Item target\release\SNTV-Player.exe ..\dist\SNTV-Player.exe -Force
+          Compress-Archive -Path ..\dist\SNTV-Player.exe -DestinationPath ..\dist\SNTV-Player-Windows-x64.zip -CompressionLevel Optimal -Force
+          foreach ($f in @("..\dist\SNTV-Player.exe", "..\dist\SNTV-Player-Windows-x64.zip")) {
+            $item = Get-Item $f
+            $hash = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+            Write-Host "Built: $($item.Name) ($([math]::Round($item.Length / 1MB, 2)) MB, $($item.Length) bytes) SHA-256: $hash"
+          }
 
-      - name: Smoke-test SNTV-Public.exe on Windows
+      - name: Smoke-test SNTV-Player.exe on Windows
         shell: pwsh
         run: |
           $port = 18080
-          $proc = Start-Process -FilePath ".\dist\SNTV-Public.exe" -ArgumentList @("--no-browser", "--port", "$port") -PassThru -WindowStyle Hidden
+          $proc = Start-Process -FilePath ".\dist\SNTV-Player.exe" -ArgumentList @("--no-browser", "--port", "$port") -PassThru -WindowStyle Hidden
           try {
             $ready = $false
             for ($i = 0; $i -lt 20; $i++) {
               try {
                 $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port/" -UseBasicParsing -TimeoutSec 2
-                if ($r.StatusCode -eq 200 -and $r.Content -match "SNTV") { $ready = $true; break }
+                if ($r.StatusCode -eq 200 -and $r.Content -match "SNTV Player") { $ready = $true; break }
               } catch { Start-Sleep -Milliseconds 500 }
             }
-            if (-not $ready) { throw "SNTV-Public.exe did not become ready on port $port" }
+            if (-not $ready) { throw "SNTV-Player.exe did not become ready on port $port" }
 
             foreach ($p in @("/", "/vendor/hls.js", "/vendor/mpegts.js", "/favicon.svg", "/icon-192.png", "/manifest.webmanifest", "/sample.m3u")) {
               $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port$p" -UseBasicParsing -TimeoutSec 5
@@ -80,23 +84,21 @@ jobs:
             if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
           }
 
-      - name: Upload workflow artifact
+      - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SNTV-Public-windows
-          path: dist/SNTV-Public.exe
+          name: SNTV-Player-windows
+          path: |
+            dist/SNTV-Player.exe
+            dist/SNTV-Player-Windows-x64.zip
           retention-days: 7
 
-      - name: Upload SNTV-Public.exe to GitHub Release
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+      - name: Upload to GitHub Release
+        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ github.event.inputs.release_tag }}" } else { "${{ github.ref_name }}" }
-          if ([string]::IsNullOrWhiteSpace($tag)) {
-            Write-Host "No release_tag specified; skipping release upload."
-            exit 0
-          }
-          gh release upload "$tag" "dist/SNTV-Public.exe" --clobber
-          Write-Host "Uploaded SNTV-Public.exe to release $tag"
+          $tag = "${{ github.event.inputs.release_tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) { exit 0 }
+          gh release upload "$tag" dist\SNTV-Player.exe dist\SNTV-Player-Windows-x64.zip --clobber

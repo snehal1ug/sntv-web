@@ -430,6 +430,23 @@ fn open_app_window(url: &str) {
 
 #[cfg(target_os = "macos")]
 fn open_app_window(url: &str) {
+    let candidates = [
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    ];
+    for exe in candidates {
+        if std::path::Path::new(exe).exists() {
+            if Command::new(exe)
+                .arg(format!("--app={}", url))
+                .arg("--window-size=1280,760")
+                .spawn()
+                .is_ok()
+            {
+                return;
+            }
+        }
+    }
     let _ = Command::new("open").arg(url).spawn();
 }
 
@@ -484,7 +501,7 @@ fn main() {
         Ok(s) => s,
         Err(e) => {
             if port == DEFAULT_PORT && server_already_running(&client, &app_url) {
-                println!("SNTV Public is already running at {}", app_url);
+                println!("SNTV Player is already running at {}", app_url);
                 if !no_browser {
                     open_app_window(&app_url);
                 }
@@ -496,7 +513,7 @@ fn main() {
     };
 
     println!("====================================================");
-    println!("  SNTV Public v3.4.10 (Windows Desktop Launcher)");
+    println!("  SNTV Player v3.4.11 (Desktop Launcher)");
     println!("  Running at: {}", app_url);
     println!("  Local /proxy enabled (supports http://, raw IP, jmp2.uk)");
     println!("  Close this window or press Ctrl+C to stop SNTV.");

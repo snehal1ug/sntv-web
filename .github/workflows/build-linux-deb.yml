@@ -4,13 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach .deb and .zip to (leave empty to skip upload)"
+        description: "Existing GitHub Release tag to attach assets to (leave empty to skip upload)"
         required: false
-        default: "v3.4.10"
+        default: "v3.4.11"
   push:
     branches:
       - main
     paths:
+      - "desktop-win/**"
+      - "index.html"
+      - "manifest.webmanifest"
       - ".github/workflows/build-linux-deb.yml"
 
 permissions:
@@ -36,89 +39,83 @@ jobs:
         with:
           workspaces: desktop-win
 
-      - name: Build SNTV-Public binary and package .deb + .zip
+      - name: Build SNTV-Player binary and package .deb + .zip
         working-directory: desktop-win
         run: |
           set -euo pipefail
-          VERSION="3.4.10"
+          VERSION="3.4.11"
           ARCH="amd64"
-          PKG="sntv-public_${VERSION}_${ARCH}"
+          PKG="sntv-player_${VERSION}_${ARCH}"
           cargo build --release
 
-          echo "=== Dynamic library deps ==="
-          ldd target/release/SNTV-Public
-
           STAGE="../dist/${PKG}"
-          rm -rf "$STAGE" "../dist/${PKG}.deb" "../dist/SNTV-Public-Linux-amd64-deb.zip"
+          rm -rf "$STAGE" "../dist/${PKG}.deb" "../dist/SNTV-Player-Linux-amd64-deb.zip"
           mkdir -p "$STAGE/DEBIAN" \
                    "$STAGE/usr/bin" \
                    "$STAGE/usr/share/applications" \
                    "$STAGE/usr/share/icons/hicolor/scalable/apps" \
                    "$STAGE/usr/share/pixmaps"
 
-          install -m 0755 target/release/SNTV-Public "$STAGE/usr/bin/sntv-public"
-          install -m 0644 ../favicon.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/sntv-public.svg"
-          install -m 0644 ../icon-192.png "$STAGE/usr/share/pixmaps/sntv-public.png"
+          install -m 0755 target/release/SNTV-Player "$STAGE/usr/bin/sntv-player"
+          install -m 0644 ../favicon.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/sntv-player.svg"
+          install -m 0644 ../icon-192.png "$STAGE/usr/share/pixmaps/sntv-player.png"
 
-          sed 's/^          //' > "$STAGE/usr/share/applications/sntv-public.desktop" <<'EOF'
+          sed 's/^          //' > "$STAGE/usr/share/applications/sntv-player.desktop" <<'EOF'
           [Desktop Entry]
-          Name=SNTV Public
+          Name=SNTV Player
           Comment=Bring-your-own-playlist live IPTV player with local CORS proxy
-          Exec=/usr/bin/sntv-public
-          Icon=sntv-public
+          Exec=/usr/bin/sntv-player
+          Icon=sntv-player
           Terminal=true
           Type=Application
           Categories=AudioVideo;Video;Player;TV;
           Keywords=iptv;tv;m3u;hls;video;
           EOF
-          desktop-file-validate "$STAGE/usr/share/applications/sntv-public.desktop"
+          desktop-file-validate "$STAGE/usr/share/applications/sntv-player.desktop"
 
-          # Determine installed size in KiB
           SIZE_KB=$(du -sk "$STAGE/usr" | awk '{print $1}')
           sed 's/^          //' > "$STAGE/DEBIAN/control" <<EOF
-          Package: sntv-public
+          Package: sntv-player
           Version: ${VERSION}
           Section: video
           Priority: optional
           Architecture: ${ARCH}
           Installed-Size: ${SIZE_KB}
           Depends: libc6 (>= 2.31), libssl3 | libssl1.1, ca-certificates, xdg-utils
+          Replaces: sntv-public
+          Conflicts: sntv-public
+          Provides: sntv-public
           Maintainer: Snehal Patel <127680013+snehal1ug@users.noreply.github.com>
           Homepage: https://github.com/snehal1ug/sntv-web
           Description: Bring-your-own-playlist live IPTV player (with local proxy)
-           SNTV Public embeds the zero-CDN SNTV web UI and runs a local SSRF-guarded
+           SNTV Player embeds the zero-CDN SNTV web UI and runs a local SSRF-guarded
            HTTP proxy on 127.0.0.1:8080 for HLS/MPEG-TS streams (zero bundled playlists).
           EOF
           chmod 0644 "$STAGE/DEBIAN/control"
 
           dpkg-deb --build --root-owner-group "$STAGE" "../dist/${PKG}.deb"
           rm -rf "$STAGE"
+          (cd ../dist && zip -9 -j SNTV-Player-Linux-amd64-deb.zip "${PKG}.deb")
 
-          (cd ../dist && zip -9 -j SNTV-Public-Linux-amd64-deb.zip "${PKG}.deb")
-
-          echo "=== Package info ==="
           dpkg-deb --info "../dist/${PKG}.deb"
-          echo "=== Package contents ==="
           dpkg-deb --contents "../dist/${PKG}.deb"
-          echo "=== Artifacts & SHA-256 ==="
-          ls -lh ../dist/
-          sha256sum "../dist/${PKG}.deb" ../dist/SNTV-Public-Linux-amd64-deb.zip
+          sha256sum "../dist/${PKG}.deb" ../dist/SNTV-Player-Linux-amd64-deb.zip
 
       - name: Install, smoke-test, and uninstall .deb on Ubuntu
         run: |
           set -euo pipefail
-          DEB="dist/sntv-public_3.4.10_amd64.deb"
+          DEB="dist/sntv-player_3.4.11_amd64.deb"
           sudo dpkg -i "$DEB"
-          which sntv-public
+          which sntv-player
 
           PORT=18080
-          /usr/bin/sntv-public --no-browser --port "$PORT" &
+          /usr/bin/sntv-player --no-browser --port "$PORT" &
           PID=$!
-          trap "kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true; sudo dpkg -r sntv-public || true" EXIT
+          trap "kill $PID 2>/dev/null || true; wait $PID 2>/dev/null || true; sudo dpkg -r sntv-player || true" EXIT
 
           READY=0
           for i in $(seq 1 20); do
-            if body=$(curl -fsS "http://127.0.0.1:$PORT/") && [[ "$body" == *SNTV* ]]; then
+            if body=$(curl -fsS "http://127.0.0.1:$PORT/") && [[ "$body" == *"SNTV Player"* ]]; then
               READY=1
               break
             fi
@@ -145,25 +142,21 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SNTV-Public-linux-deb
+          name: SNTV-Player-linux-deb
           path: |
-            dist/sntv-public_3.4.10_amd64.deb
-            dist/SNTV-Public-Linux-amd64-deb.zip
+            dist/sntv-player_3.4.11_amd64.deb
+            dist/SNTV-Player-Linux-amd64-deb.zip
           retention-days: 7
 
-      - name: Upload .deb and .zip to GitHub Release
+      - name: Upload to GitHub Release
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           TAG="${{ github.event.inputs.release_tag }}"
-          if [ -z "$TAG" ]; then
-            echo "No release_tag specified; skipping release upload."
-            exit 0
-          fi
+          if [ -z "$TAG" ]; then exit 0; fi
           gh release upload "$TAG" \
-            dist/sntv-public_3.4.10_amd64.deb \
-            dist/SNTV-Public-Linux-amd64-deb.zip \
+            dist/sntv-player_3.4.11_amd64.deb \
+            dist/SNTV-Player-Linux-amd64-deb.zip \
             --clobber
-          echo "Uploaded .deb and .zip to release $TAG"
