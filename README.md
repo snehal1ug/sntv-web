@@ -2,23 +2,23 @@
 
 <img src="assets/banner.png" alt="SNTV Web Player Banner" width="100%">
 
-# SNTV Web Player
+# SNTV Player
 
-**Fast, zero-CDN, keyboard- and TV-friendly live IPTV web player.**
-Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on any free static host.
+**Fast, zero-CDN, keyboard- and TV-friendly live IPTV player.**
+Bring your own `.m3u` / `.m3u8` playlists — runs on **Android TV, macOS (Universal), Windows, Linux**, and any free static web host.
 
 <p>
   <a href="https://snehal1ug.github.io/sntv-web/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00e5ff?style=for-the-badge&logo=github&logoColor=white" alt="Live Demo"></a>
-  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk"><img src="https://img.shields.io/badge/Download-Android%20%2F%20TV%20APK-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Download Android / TV APK"></a>
-  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows EXE"></a>
-  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/sntv-public_3.4.10_amd64.deb"><img src="https://img.shields.io/badge/Download-Linux%20DEB-e95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Download Linux DEB"></a>
-  <img src="https://img.shields.io/badge/Version-3.4.10-c026d3?style=for-the-badge" alt="Version 3.4.10">
+  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player.apk"><img src="https://img.shields.io/badge/Android%20%2F%20TV-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Download Android / TV APK"></a>
+  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player-macOS-universal.zip"><img src="https://img.shields.io/badge/macOS-Universal%20APP-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS Universal APP"></a>
+  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player.exe"><img src="https://img.shields.io/badge/Windows-x64%20EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows EXE"></a>
+  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/sntv-player_3.4.11_amd64.deb"><img src="https://img.shields.io/badge/Linux-amd64%20DEB-e95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Download Linux DEB"></a>
+  <img src="https://img.shields.io/badge/Version-3.4.11-c026d3?style=for-the-badge" alt="Version 3.4.11">
   <img src="https://img.shields.io/badge/Zero--CDN-Self--Contained-22c55e?style=for-the-badge" alt="Zero CDN">
-  <img src="https://img.shields.io/badge/Node-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node 18+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge" alt="MIT License"></a>
 </p>
 
-[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Downloads](#-downloads-android-tv-windows--linux) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
+[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Downloads](#-downloads-android-tv-macos-windows--linux) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
 
 </div>
 
@@ -57,24 +57,26 @@ Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on
 
 ---
 
-## 📦 Downloads (Android TV, Windows & Linux)
+## 📦 Downloads (Android TV, macOS, Windows & Linux)
 
 All downloads are **clean Bring-Your-Own-Playlist editions** with **zero** bundled channels — open **Playlists** after launching to add your own `.m3u` / `.m3u8` URL or local file.
 
 | Platform | Download | Size | Notes |
 |---|---|---|---|
-| **Android / Android TV** | [SNTV-Public.apk (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk) | `7.8 MB` | `com.sntv.player.public` · Android 5.0+ (`minSdk 21`, `targetSdk 34`) · Native Media3 ExoPlayer + FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) |
-| **Windows (x64 Portable)** | [SNTV-Public.exe (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.exe) · [ZIP](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public-Windows-x64.zip) | `2.46 MB` (`935 KB` zip) | Zero Node install · Embedded UI + local SSRF-guarded `/proxy` (supports `jmp2.uk`, `http://`, raw-IP & AES-128 streams) · Launches Edge/Chrome `--app=` mode (H.264/AAC) |
-| **Linux (Ubuntu / Debian amd64)** | [sntv-public_3.4.10_amd64.deb](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/sntv-public_3.4.10_amd64.deb) · [ZIP](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public-Linux-amd64-deb.zip) | `849 KB` | Zero Node install · Installs `/usr/bin/sntv-public` + app menu entry + icon · Embedded UI + local `/proxy` · Install via `sudo apt install ./sntv-public_3.4.10_amd64.deb` |
+| **Android / Android TV** | [SNTV-Player.apk (`v3.4.11`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player.apk) | `7.8 MB` | `com.sntv.player.public` · Android 5.0+ (`minSdk 21`, `targetSdk 34`) · Native Media3 ExoPlayer + FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) |
+| **macOS (Universal)** | [SNTV-Player-macOS-universal.zip (`v3.4.11`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player-macOS-universal.zip) | `2.46 MB` | One build for **both Apple Silicon (M1–M4) & Intel** (macOS 11+) · `SNTV Player.app` with Dock/Quit menu (`⌘Q`) + local `/proxy` |
+| **Windows (x64 Portable)** | [SNTV-Player.exe (`v3.4.11`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player.exe) · [ZIP](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player-Windows-x64.zip) | `2.46 MB` (`964 KB` zip) | Zero Node install · Embedded UI + local SSRF-guarded `/proxy` (`jmp2.uk`, `http://`, raw-IP, AES-128) · Launches Edge/Chrome `--app=` mode |
+| **Linux (Ubuntu / Debian amd64)** | [sntv-player_3.4.11_amd64.deb](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/sntv-player_3.4.11_amd64.deb) · [ZIP](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.11/SNTV-Player-Linux-amd64-deb.zip) | `849 KB` | Installs `/usr/bin/sntv-player` + icon + menu entry · `sudo apt install ./sntv-player_3.4.11_amd64.deb` (replaces `sntv-public`) |
 
-- **Release Notes:** [v3.4.10 Release Page](https://github.com/snehal1ug/sntv-web/releases/tag/v3.4.10)
-- **APK SHA-256:** `cb0a7db5922b638f14779bd8c341e22080e7f65d5027f12934985731d126f092`
-- **EXE SHA-256:** `234a17ca6ec9f3c4476091b28468437491f935c71450cd2d707af1b477c9255c`
-- **Windows ZIP SHA-256:** `64131384a3b09b96bfe7feab8f8f41831a50bb788ba5b7606e5dbaf014bbdd47`
-- **DEB SHA-256:** `4c9099d7be0df151e3d4c11cd8a885dd6ecfbb8b8ed2a00f9264eecba7b9ac03`
-- **Linux ZIP SHA-256:** `8be2d9d7e7c0c1cbc8c59b865cbce39f65742c6ff9c0497662701b5778f3d9d7`
+- **Release Notes:** [v3.4.11 Release Page](https://github.com/snehal1ug/sntv-web/releases/tag/v3.4.11)
+- **APK SHA-256:** `69c50996504a11fd3fb4228b6ff3791ee332ae973de98481b5bcdb8251efceb3`
+- **macOS Universal ZIP SHA-256:** `74889304094e45a23edab04578c31c56486d1c7b79a200de5df92517bb51e35d`
+- **Windows EXE SHA-256:** `b17d4f739ac96f494c6c151cc14df83e9807eaa91fdb36843da307a6e7f5da81`
+- **Windows ZIP SHA-256:** `99160be2ab062c6786648ac21ea088682c5b8099f011a112a2775e5e3fc8316a`
+- **Linux DEB SHA-256:** `81a8b9d97c68bde8a141a572bae389888287e7dedd584f908df7cc6e7b5fe816`
+- **Linux ZIP SHA-256:** `4ee770b97dc95c0d603cd3834e871d2bf71732f63ce62885cdd7d71f1a440f9f`
 
-> **Windows SmartScreen:** Because the portable `.exe` is not EV code-signed, click **More info → Run anyway** on first launch, and keep the small launcher console open while watching.
+> **First Launch Notes:** On **macOS** (ad-hoc signed), **Right-click → Open** once (or allow in System Settings → Privacy & Security). On **Windows** (unsigned), click **More info → Run anyway** and keep the small launcher console open while watching.
 
 ---
 
