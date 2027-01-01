@@ -549,12 +549,13 @@ fn main() {
         open_app_window(&app_url);
     }
 
+    let effective_auto_exit = auto_exit || !no_browser;
     let lifecycle = Arc::new(Mutex::new(LifecycleState {
-        auto_exit,
+        auto_exit: effective_auto_exit,
         last_heartbeat: None,
         bye_at: None,
     }));
-    if auto_exit {
+    if effective_auto_exit {
         let lc = Arc::clone(&lifecycle);
         thread::spawn(move || loop {
             thread::sleep(Duration::from_millis(500));

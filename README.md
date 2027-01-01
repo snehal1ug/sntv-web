@@ -18,7 +18,7 @@ Bring your own `.m3u` / `.m3u8` playlists — runs on **Android TV, macOS (Unive
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge" alt="MIT License"></a>
 </p>
 
-[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Downloads](#-downloads-android-tv-macos-windows--linux) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
+[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Downloads](#-downloads-android-tv-macos-windows--linux) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts) · [Changelog](CHANGELOG.md)
 
 </div>
 
