@@ -10,13 +10,14 @@ Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on
 <p>
   <a href="https://snehal1ug.github.io/sntv-web/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00e5ff?style=for-the-badge&logo=github&logoColor=white" alt="Live Demo"></a>
   <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk"><img src="https://img.shields.io/badge/Download-Android%20%2F%20TV%20APK-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Download Android / TV APK"></a>
+  <a href="https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows EXE"></a>
   <img src="https://img.shields.io/badge/Version-3.4.10-c026d3?style=for-the-badge" alt="Version 3.4.10">
   <img src="https://img.shields.io/badge/Zero--CDN-Self--Contained-22c55e?style=for-the-badge" alt="Zero CDN">
   <img src="https://img.shields.io/badge/Node-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node 18+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-fbbf24?style=for-the-badge" alt="MIT License"></a>
 </p>
 
-[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Android APK](#-android--android-tv-apk) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
+[Live Demo](https://snehal1ug.github.io/sntv-web/) · [Downloads](#-downloads-android-tv--windows) · [Features](#-features) · [Screenshots](#-screenshots) · [Local Setup](#-local-testing) · [Free Hosting](#-free-hosting) · [Shortcuts](#-keyboard--tv-remote-shortcuts)
 
 </div>
 
@@ -55,17 +56,20 @@ Bring your own `.m3u` / `.m3u8` playlists — runs locally, on Smart TVs, and on
 
 ---
 
-## 📱 Android & Android TV APK
+## 📦 Downloads (Android TV & Windows)
 
-For the best playback experience (including plain `http://`, raw-IP, AES-128 HLS, and MP2/AC3/E-AC3/DTS audio streams without browser CORS or mixed-content limits), install the standalone **SNTV Public** APK:
+Both downloads are **clean Bring-Your-Own-Playlist editions** with **zero** bundled channels — open **Playlists** after launching to add your own `.m3u` / `.m3u8` URL or local file.
 
-- **Direct Download:** [SNTV-Public.apk (`v3.4.10`, 7.8 MB)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk)
+| Platform | Download | Size | Notes |
+|---|---|---|---|
+| **Android / Android TV** | [SNTV-Public.apk (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk) | `7.8 MB` | `com.sntv.player.public` · Android 5.0+ (`minSdk 21`, `targetSdk 34`) · Native Media3 ExoPlayer + FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) |
+| **Windows (x64 Portable)** | [SNTV-Public.exe (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.exe) | `2.46 MB` | Zero Node install · Embedded UI + local SSRF-guarded `/proxy` (supports `jmp2.uk`, `http://`, raw-IP & AES-128 streams) · Launches Edge/Chrome `--app=` mode (H.264/AAC) |
+
 - **Release Notes:** [v3.4.10 Release Page](https://github.com/snehal1ug/sntv-web/releases/tag/v3.4.10)
-- **App ID:** `com.sntv.player.public` · **Android 5.0+** (`minSdk 21`, `targetSdk 34`)
-- **Decoders:** Native Media3 ExoPlayer + bundled FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`)
-- **SHA-256:** `cb0a7db5922b638f14779bd8c341e22080e7f65d5027f12934985731d126f092`
+- **APK SHA-256:** `cb0a7db5922b638f14779bd8c341e22080e7f65d5027f12934985731d126f092`
+- **EXE SHA-256:** `234a17ca6ec9f3c4476091b28468437491f935c71450cd2d707af1b477c9255c`
 
-> **Bring Your Own Playlists:** The APK contains **zero** preloaded channels — open **Playlists** after launching to add your own `.m3u` / `.m3u8` URL or local file.
+> **Windows SmartScreen:** Because the portable `.exe` is not EV code-signed, click **More info → Run anyway** on first launch, and keep the small launcher console open while watching.
 
 ---
 
