@@ -330,7 +330,7 @@ fn handle_proxy(req: Request, parsed_req: &Url, client: &Client) {
     ];
     let mut content_len: Option<usize> = None;
     for (src_key, out_name) in copy_keys {
-        if let Some(val) = upstream.headers().get(src_key).and_then(|v| v.to_str().ok()) {
+        if let Some(val) = upstream.headers().get(&src_key).and_then(|v| v.to_str().ok()) {
             if src_key == CONTENT_LENGTH {
                 if let Ok(n) = val.parse::<usize>() {
                     content_len = Some(n);
