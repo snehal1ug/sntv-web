@@ -1989,6 +1989,15 @@ body.view-fav #toasts,body.view-dash #toasts{top:auto;bottom:16px;right:16px}
     } catch { toast('Could not launch external player', 'warn'); }
   }
   const HAS_LOCAL_PROXY = !USE_NATIVE && (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '8080';
+  if (HAS_LOCAL_PROXY) {
+    const sendBeat = () => { try { fetch('/__heartbeat', { method: 'POST', keepalive: true }).catch(() => {}); } catch {} };
+    sendBeat();
+    setInterval(sendBeat, 2500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sendBeat(); });
+    window.addEventListener('pagehide', () => {
+      try { navigator.sendBeacon('/__bye', ''); } catch { try { fetch('/__bye', { method: 'POST', keepalive: true }).catch(() => {}); } catch {} }
+    });
+  }
   function channelNeedsProxy(url) {
     return /:\/\/jmp2\.uk\//i.test(url);
   }

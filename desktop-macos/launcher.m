@@ -63,7 +63,14 @@
 
     NSTask *task = [[NSTask alloc] init];
     task.executableURL = [NSURL fileURLWithPath:backend];
-    task.arguments = @[@"--port", @"8080"];
+    task.arguments = @[@"--port", @"8080", @"--auto-exit"];
+    task.terminationHandler = ^(NSTask *finishedTask) {
+        (void)finishedTask;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.serverTask = nil;
+            [NSApp terminate:nil];
+        });
+    };
     NSError *err = nil;
     if ([task launchAndReturnError:&err]) {
         self.serverTask = task;

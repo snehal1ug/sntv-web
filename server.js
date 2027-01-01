@@ -186,6 +186,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (reqUrl.pathname === '/__heartbeat' || reqUrl.pathname === '/__bye') {
+    res.writeHead(204, { 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+
   if (reqUrl.pathname === '/proxy') {
     const target = reqUrl.searchParams.get('url') || '';
     const ua = reqUrl.searchParams.get('ua') || '';

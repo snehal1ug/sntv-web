@@ -6,9 +6,9 @@ use reqwest::Method;
 use std::io::Read;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, ToSocketAddrs};
 use std::process::Command;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tiny_http::{Header, Method as HttpMethod, Request, Response, Server, StatusCode};
 use url::Url;
 
@@ -358,7 +358,14 @@ fn handle_proxy(req: Request, parsed_req: &Url, client: &Client) {
     let _ = req.respond(resp);
 }
 
-fn handle_request(req: Request, client: &Client) {
+#[derive(Default)]
+struct LifecycleState {
+    auto_exit: bool,
+    last_heartbeat: Option<Instant>,
+    bye_at: Option<Instant>,
+}
+
+fn handle_request(req: Request, client: &Client, lifecycle: &Arc<Mutex<LifecycleState>>) {
     let url_str = format!("http://127.0.0.1{}", req.url());
     let parsed = match Url::parse(&url_str) {
         Ok(u) => u,
@@ -378,6 +385,23 @@ fn handle_request(req: Request, client: &Client) {
     }
 
     let path = parsed.path();
+    if path == "/__heartbeat" {
+        if let Ok(mut st) = lifecycle.lock() {
+            st.last_heartbeat = Some(Instant::now());
+            st.bye_at = None;
+        }
+        let _ = req.respond(Response::empty(StatusCode(204)).with_header(hdr("Cache-Control", "no-store")));
+        return;
+    }
+    if path == "/__bye" {
+        if let Ok(mut st) = lifecycle.lock() {
+            if st.auto_exit {
+                st.bye_at = Some(Instant::now());
+            }
+        }
+        let _ = req.respond(Response::empty(StatusCode(204)).with_header(hdr("Cache-Control", "no-store")));
+        return;
+    }
     if path == "/proxy" {
         handle_proxy(req, &parsed, client);
         return;
@@ -468,11 +492,13 @@ fn server_already_running(client: &Client, url: &str) -> bool {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut no_browser = false;
+    let mut auto_exit = false;
     let mut port: u16 = DEFAULT_PORT;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
             "--no-browser" => no_browser = true,
+            "--auto-exit" => auto_exit = true,
             "--port" => {
                 if let Some(val) = args.get(i + 1) {
                     if let Ok(p) = val.parse::<u16>() {
@@ -523,10 +549,41 @@ fn main() {
         open_app_window(&app_url);
     }
 
+    let lifecycle = Arc::new(Mutex::new(LifecycleState {
+        auto_exit,
+        last_heartbeat: None,
+        bye_at: None,
+    }));
+    if auto_exit {
+        let lc = Arc::clone(&lifecycle);
+        thread::spawn(move || loop {
+            thread::sleep(Duration::from_millis(500));
+            let should_exit = match lc.lock() {
+                Ok(st) => {
+                    let bye_expired = st
+                        .bye_at
+                        .map(|t| t.elapsed() >= Duration::from_secs(4))
+                        .unwrap_or(false);
+                    let hb_expired = st
+                        .last_heartbeat
+                        .map(|t| t.elapsed() >= Duration::from_secs(180))
+                        .unwrap_or(false);
+                    bye_expired || hb_expired
+                }
+                Err(_) => false,
+            };
+            if should_exit {
+                println!("Player window closed — stopping SNTV Player.");
+                std::process::exit(0);
+            }
+        });
+    }
+
     for request in server.incoming_requests() {
         let client_ref = Arc::clone(&client);
+        let lc_ref = Arc::clone(&lifecycle);
         thread::spawn(move || {
-            handle_request(request, &client_ref);
+            handle_request(request, &client_ref, &lc_ref);
         });
     }
 }

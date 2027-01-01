@@ -156,7 +156,28 @@ jobs:
           echo "invalid url -> $bad"
           [ "$bad" = "400" ]
 
-          echo "All macOS smoke tests PASSED."
+          echo "All macOS HTTP smoke tests PASSED."
+
+          # Verify --auto-exit survives refresh heartbeat then shuts down after /__bye
+          APORT=18081
+          "dist/SNTV Player.app/Contents/MacOS/sntv-player-bin" --no-browser --auto-exit --port "$APORT" &
+          APID=$!
+          sleep 1
+          [ "$(curl -s -X POST -o /dev/null -w "%{http_code}" "http://127.0.0.1:$APORT/__heartbeat")" = "204" ]
+          [ "$(curl -s -X POST -o /dev/null -w "%{http_code}" "http://127.0.0.1:$APORT/__bye")" = "204" ]
+          sleep 1
+          [ "$(curl -s -X POST -o /dev/null -w "%{http_code}" "http://127.0.0.1:$APORT/__heartbeat")" = "204" ]
+          sleep 4
+          kill -0 "$APID"
+          echo "Refresh cancellation test PASSED."
+          [ "$(curl -s -X POST -o /dev/null -w "%{http_code}" "http://127.0.0.1:$APORT/__bye")" = "204" ]
+          EXITED=0
+          for i in $(seq 1 16); do
+            if ! kill -0 "$APID" 2>/dev/null; then EXITED=1; break; fi
+            sleep 0.5
+          done
+          [ "$EXITED" = "1" ]
+          echo "Auto-exit shutdown test PASSED."
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
