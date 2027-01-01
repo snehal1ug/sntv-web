@@ -63,11 +63,12 @@ Both downloads are **clean Bring-Your-Own-Playlist editions** with **zero** bund
 | Platform | Download | Size | Notes |
 |---|---|---|---|
 | **Android / Android TV** | [SNTV-Public.apk (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.apk) | `7.8 MB` | `com.sntv.player.public` · Android 5.0+ (`minSdk 21`, `targetSdk 34`) · Native Media3 ExoPlayer + FFmpeg (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) |
-| **Windows (x64 Portable)** | [SNTV-Public.exe (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.exe) | `2.46 MB` | Zero Node install · Embedded UI + local SSRF-guarded `/proxy` (supports `jmp2.uk`, `http://`, raw-IP & AES-128 streams) · Launches Edge/Chrome `--app=` mode (H.264/AAC) |
+| **Windows (x64 Portable)** | [SNTV-Public.exe (`v3.4.10`)](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public.exe) · [ZIP](https://github.com/snehal1ug/sntv-web/releases/download/v3.4.10/SNTV-Public-Windows-x64.zip) | `2.46 MB` (`935 KB` zip) | Zero Node install · Embedded UI + local SSRF-guarded `/proxy` (supports `jmp2.uk`, `http://`, raw-IP & AES-128 streams) · Launches Edge/Chrome `--app=` mode (H.264/AAC) |
 
 - **Release Notes:** [v3.4.10 Release Page](https://github.com/snehal1ug/sntv-web/releases/tag/v3.4.10)
 - **APK SHA-256:** `cb0a7db5922b638f14779bd8c341e22080e7f65d5027f12934985731d126f092`
 - **EXE SHA-256:** `234a17ca6ec9f3c4476091b28468437491f935c71450cd2d707af1b477c9255c`
+- **ZIP SHA-256:** `64131384a3b09b96bfe7feab8f8f41831a50bb788ba5b7606e5dbaf014bbdd47`
 
 > **Windows SmartScreen:** Because the portable `.exe` is not EV code-signed, click **More info → Run anyway** on first launch, and keep the small launcher console open while watching.
 
