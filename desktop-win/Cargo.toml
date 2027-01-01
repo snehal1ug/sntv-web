@@ -1,0 +1,22 @@
+[package]
+name = "sntv-public"
+version = "3.4.10"
+edition = "2021"
+description = "Portable Windows launcher and SSRF-guarded local IPTV proxy for SNTV Web Player"
+license = "MIT"
+
+[[bin]]
+name = "SNTV-Public"
+path = "src/main.rs"
+
+[dependencies]
+percent-encoding = "2"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "default-tls"] }
+tiny_http = "0.12"
+url = "2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

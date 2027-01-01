@@ -1,0 +1,101 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing GitHub Release tag to attach SNTV-Public.exe to (leave empty to skip upload)"
+        required: false
+        default: "v3.4.10"
+  push:
+    branches:
+      - main
+    paths:
+      - "desktop-win/**"
+      - ".github/workflows/build-windows-exe.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-win
+
+      - name: Build SNTV-Public.exe (release)
+        shell: pwsh
+        working-directory: desktop-win
+        run: |
+          cargo build --release
+          New-Item -ItemType Directory -Force -Path ..\dist | Out-Null
+          Copy-Item target\release\SNTV-Public.exe ..\dist\SNTV-Public.exe -Force
+          $item = Get-Item ..\dist\SNTV-Public.exe
+          $hash = (Get-FileHash ..\dist\SNTV-Public.exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Built: $($item.FullName) ($([math]::Round($item.Length / 1MB, 2)) MB)"
+          Write-Host "SHA-256: $hash"
+          "### SNTV-Public.exe`n- Size: $([math]::Round($item.Length / 1MB, 2)) MB ($($item.Length) bytes)`n- SHA-256: ``$hash``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Smoke-test SNTV-Public.exe on Windows
+        shell: pwsh
+        run: |
+          $port = 18080
+          $proc = Start-Process -FilePath ".\dist\SNTV-Public.exe" -ArgumentList @("--no-browser", "--port", "$port") -PassThru -WindowStyle Hidden
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 20; $i++) {
+              try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port/" -UseBasicParsing -TimeoutSec 2
+                if ($r.StatusCode -eq 200 -and $r.Content -match "SNTV") { $ready = $true; break }
+              } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if (-not $ready) { throw "SNTV-Public.exe did not become ready on port $port" }
+
+            foreach ($p in @("/", "/vendor/hls.js", "/vendor/mpegts.js", "/favicon.svg", "/icon-192.png", "/manifest.webmanifest", "/sample.m3u")) {
+              $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port$p" -UseBasicParsing -TimeoutSec 5
+              Write-Host "$p -> $($r.StatusCode)"
+              if ($r.StatusCode -ne 200) { throw "Expected 200 for $p, got $($r.StatusCode)" }
+            }
+
+            $ssrf = curl.exe -s -o NUL -w "%{http_code}" "http://127.0.0.1:$port/proxy?url=http://127.0.0.1/"
+            Write-Host "loopback SSRF -> $ssrf"
+            if ($ssrf -ne "403") { throw "Expected 403 for loopback SSRF, got $ssrf" }
+
+            $bad = curl.exe -s -o NUL -w "%{http_code}" "http://127.0.0.1:$port/proxy?url=not-a-url"
+            Write-Host "invalid url -> $bad"
+            if ($bad -ne "400") { throw "Expected 400 for invalid url, got $bad" }
+
+            Write-Host "All Windows smoke tests PASSED."
+          } finally {
+            if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SNTV-Public-windows
+          path: dist/SNTV-Public.exe
+          retention-days: 7
+
+      - name: Upload SNTV-Public.exe to GitHub Release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ github.event.inputs.release_tag }}" } else { "${{ github.ref_name }}" }
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            Write-Host "No release_tag specified; skipping release upload."
+            exit 0
+          }
+          gh release upload "$tag" "dist/SNTV-Public.exe" --clobber
+          Write-Host "Uploaded SNTV-Public.exe to release $tag"

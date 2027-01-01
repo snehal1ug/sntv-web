@@ -1004,6 +1004,7 @@ body.view-fav #toasts,body.view-dash #toasts{top:auto;bottom:16px;right:16px}
   let currentChannel = null, lastChannel = null, playingUrl = '';
   let streamState = 'idle'; // 'idle' | 'loading' | 'live' | 'paused' | 'error'
   let triedNativeFallback = false;
+  let triedProxyFallback = false;
   let retryCount = 0;
   let retryTimer = null, videoCheckTimer = null, hudHideTimer = null, zapTimer = null, numTimer = null;
   let numBuffer = '', statsVisible = false;
@@ -1987,32 +1988,38 @@ body.view-fav #toasts,body.view-dash #toasts{top:auto;bottom:16px;right:16px}
       }
     } catch { toast('Could not launch external player', 'warn'); }
   }
+  const HAS_LOCAL_PROXY = !USE_NATIVE && (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '8080';
+  function channelNeedsProxy(url) {
+    return /:\/\/jmp2\.uk\//i.test(url);
+  }
   function playChannel(ch, opts = {}) {
     if (!ch || !ch.url) return;
     const isRetry = !!opts.isRetry;
     const forceNative = !!opts.forceNative;
+    const forceProxy = !!opts.forceProxy;
     // Never stop/reopen the channel that is already playing live (e.g. accidental OK tap)
-    if (!isRetry && !forceNative && ch.url === playingUrl && streamState === 'live') {
+    if (!isRetry && !forceNative && !forceProxy && ch.url === playingUrl && streamState === 'live') {
       hideHud();
       return;
     }
-    if (!isRetry && !forceNative) {
+    if (!isRetry && !forceNative && !forceProxy) {
       if (currentChannel && currentChannel.url !== ch.url) lastChannel = currentChannel;
-      retryCount = 0; triedNativeFallback = false;
+      retryCount = 0; triedNativeFallback = false; triedProxyFallback = false;
       closeDrawerOnPlay = (tab === 'live' && document.body.classList.contains('drawer-open'));
     }
     if (forceNative) triedNativeFallback = true;
+    if (forceProxy) triedProxyFallback = true;
     currentChannel = ch; playingUrl = ch.url; streamState = 'loading';
     setLS('sntv_last_url', ch.url);
     destroyPlayers();
     document.body.classList.add('is-playing');
     video.removeAttribute('src'); video.load();
     setHero(false);
-    $('loaderText').textContent = forceNative ? 'Switching to native video decoder…' : `Tuning ${ch.cleanName || ch.name}…`;
+    $('loaderText').textContent = forceNative ? 'Switching to native video decoder…' : forceProxy ? 'Retrying via local proxy…' : `Tuning ${ch.cleanName || ch.name}…`;
     $('loader').classList.remove('hidden');
     updateOsd(); updatePlayingRowClass();
-    flashZapHud(ch, forceNative ? 'Native decoder…' : 'Connecting…');
-    if (!isRetry && !forceNative) addHistory(ch);
+    flashZapHud(ch, forceNative ? 'Native decoder…' : forceProxy ? 'Trying proxy…' : 'Connecting…');
+    if (!isRetry && !forceNative && !forceProxy) addHistory(ch);
 
     if (USE_NATIVE) {
       nativeW = 0; nativeH = 0; nativePaused = false;
@@ -2024,10 +2031,9 @@ body.view-fav #toasts,body.view-dash #toasts{top:auto;bottom:16px;right:16px}
       return;
     }
 
-    const DEV_PROXY = (!USE_NATIVE && (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '8080');
     const isJmp = /:\/\/jmp2\.uk\//i.test(ch.url);
-    const needsDevProxy = isJmp;
-    const srcUrl = (DEV_PROXY && needsDevProxy) ? `/proxy?url=${encodeURIComponent(ch.url)}${ch.ua ? '&ua=' + encodeURIComponent(ch.ua) : ''}` : ch.url;
+    const useProxy = HAS_LOCAL_PROXY && (channelNeedsProxy(ch.url) || forceProxy || triedProxyFallback);
+    const srcUrl = useProxy ? `/proxy?url=${encodeURIComponent(ch.url)}${ch.ua ? '&ua=' + encodeURIComponent(ch.ua) : ''}` : ch.url;
     const path = ch.url.split('?')[0].toLowerCase();
     const isHls = path.endsWith('.m3u8') || isJmp;
     const isTs = path.endsWith('.ts') || (!/\.[a-z0-9]{2,4}$/.test(path) && !isHls && !path.endsWith('.mpd'));
@@ -2083,6 +2089,9 @@ body.view-fav #toasts,body.view-dash #toasts{top:auto;bottom:16px;right:16px}
   }
   function handleFailure(ch, reason) {
     if (currentChannel?.url !== ch.url) return;
+    if (HAS_LOCAL_PROXY && !triedProxyFallback && !channelNeedsProxy(ch.url)) {
+      playChannel(ch, { forceProxy: true }); return;
+    }
     if (!USE_NATIVE && !triedNativeFallback && /\.m3u8/i.test(ch.url.split('?')[0])) {
       playChannel(ch, { forceNative: true }); return;
     }
